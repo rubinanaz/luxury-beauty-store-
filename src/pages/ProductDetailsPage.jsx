@@ -67,7 +67,7 @@ const reviewSeed = [
     rating: 5,
     title: 'Luxury finish and weightless feel',
     text: 'I used this for 3 weeks and my skin looked smoother and naturally radiant. Texture is ultra-refined and premium.',
-    verified: true,
+    verified: false,
     helpful: 18,
     hasPhoto: true,
   },
@@ -79,7 +79,7 @@ const reviewSeed = [
     rating: 4,
     title: 'Beautiful daily ritual',
     text: 'Absorbs quickly and layers perfectly under makeup. Packaging also feels very luxe on vanity.',
-    verified: true,
+    verified: false,
     helpful: 9,
     hasPhoto: false,
   },
@@ -91,7 +91,7 @@ const reviewSeed = [
     rating: 5,
     title: 'Worth every rupee',
     text: 'The glow is immediate and long lasting. Shade match support was also excellent.',
-    verified: true,
+    verified: false,
     helpful: 14,
     hasPhoto: true,
   },
@@ -196,6 +196,10 @@ const ProductDetailsPage = () => {
 
   const handleHelpful = async (review) => {
     if (review.isSeed) return
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent(`/product/${id}`)}`)
+      return
+    }
     setHelpfulBusyId(review.id)
     try {
       await markReviewHelpful(review.id)
@@ -403,14 +407,16 @@ const ProductDetailsPage = () => {
                 {product.title}
               </h1>
               <p className="max-w-xl text-[#51473d]">
-                A couture complexion essential crafted with luminous pigments and skincare actives for cinematic, soft-focus perfection.
+                {typeof product.description === 'string' && product.description.trim()
+                  ? product.description
+                  : 'A couture complexion essential crafted with luminous pigments and skincare actives for cinematic, soft-focus perfection.'}
               </p>
               <div className="flex flex-wrap items-center gap-4 text-sm">
                 <span className="inline-flex items-center gap-1 text-[#2B0504]">
                   <FiStar className="text-[#B58E5F]" />
                   {product.rating} rating
                 </span>
-                <span className="text-[#5f554b]">{product.reviews}+ verified reviews</span>
+                <span className="text-[#5f554b]">{product.reviews}+ customer reviews</span>
                 <span className="inline-flex items-center gap-1 text-[#2B0504]">
                   <FiUsers className="text-[#B58E5F]" /> {viewingCount} people viewing now
                 </span>

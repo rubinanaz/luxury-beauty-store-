@@ -21,9 +21,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { collection, deleteDoc, doc, onSnapshot, updateDoc } from 'firebase/firestore'
+import { collection, onSnapshot } from 'firebase/firestore'
 import StatCard from '../../components/admin/StatCard'
 import { db } from '../../firebase/config'
+import {
+  deleteProductWithProjection,
+  updateProductWithProjection,
+} from '../../services/productProjectionWrites'
 import { productDisplayImage } from '../../utils/productDisplayImage'
 
 const MERLOT = '#2B0504'
@@ -184,7 +188,10 @@ const Dashboard = () => {
   const removeFromBestSellers = async (product) => {
     if (!db || !product?.id) return
     try {
-      await updateDoc(doc(db, 'products', product.id), { isBestSeller: false, updatedAt: Date.now() })
+      await updateProductWithProjection(product.id, {
+        isBestSeller: false,
+        updatedAt: Date.now(),
+      })
     } catch (e) {
       console.error(e)
     }
@@ -194,7 +201,7 @@ const Dashboard = () => {
     if (!db || !deleteTarget?.id) return
     setDeleteLoading(true)
     try {
-      await deleteDoc(doc(db, 'products', deleteTarget.id))
+      await deleteProductWithProjection(deleteTarget.id)
       setDeleteTarget(null)
     } catch (e) {
       console.error(e)

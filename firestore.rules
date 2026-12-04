@@ -44,6 +44,47 @@ service cloud.firestore {
         ]);
     }
 
+    function validReviewContent() {
+      return request.resource.data.productId is string
+        && request.resource.data.productId.size() > 0
+        && request.resource.data.productId.size() <= 200
+        && request.resource.data.productTitle is string
+        && request.resource.data.productTitle.size() <= 200
+        && request.resource.data.userEmail is string
+        && request.resource.data.userEmail.size() <= 320
+        && request.resource.data.userName is string
+        && request.resource.data.userName.size() > 0
+        && request.resource.data.userName.size() <= 120
+        && request.resource.data.avatar is string
+        && request.resource.data.avatar.size() <= 1000
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 20
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.verified is bool
+        && request.resource.data.hasPhoto is bool;
+    }
+
+    function validHelpfulVote(reviewId, userId) {
+      let reviewPath = /databases/$(database)/documents/productReviews/$(reviewId);
+      let votePath = /databases/$(database)/documents/productReviews/$(reviewId)/helpfulVotes/$(userId);
+      return signedIn()
+        && request.auth.uid == userId
+        && !exists(votePath)
+        && existsAfter(reviewPath)
+        && get(reviewPath).data.status == 'approved'
+        && get(reviewPath).data.helpful is int
+        && getAfter(reviewPath).data.status == 'approved'
+        && getAfter(reviewPath).data.helpful == get(reviewPath).data.helpful + 1
+        && getAfter(reviewPath).data.diff(get(reviewPath).data).affectedKeys()
+          .hasOnly(['helpful']);
+    }
+
     match /orders/{orderId} {
       allow read: if isAdmin() || isOrderOwner();
       // Orders must be created by trusted server code that calculates all values.
@@ -53,8 +94,31 @@ service cloud.firestore {
     }
 
     match /products/{productId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
+    }
+
+    match /publicProducts/{productId} {
+      allow read: if resource.data.status == 'active';
+      allow create, update: if isAdmin()
+        && request.resource.data.status == 'active'
+        && request.resource.data.keys().hasOnly([
+          'title',
+          'name',
+          'description',
+          'category',
+          'price',
+          'salePrice',
+          'isOnSale',
+          'rating',
+          'reviews',
+          'sale',
+          'image',
+          'images',
+          'mainImage',
+          'status',
+          'isBestSeller'
+        ]);
+      allow delete: if isAdmin();
     }
 
     match /users/{userId} {
@@ -129,7 +193,48 @@ service cloud.firestore {
         || (signedIn() && resource.data.userId == request.auth.uid);
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
-        && request.resource.data.status == 'pending';
+        && request.resource.data.status == 'pending'
+        && request.resource.data.helpful is int
+        && request.resource.data.helpful == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && validReviewContent()
+        && request.resource.data.verified == false
+        && request.resource.data.hasPhoto == false
+        && request.resource.data.keys().hasAll([
+          'productId',
+          'productTitle',
+          'userId',
+          'userEmail',
+          'userName',
+          'avatar',
+          'rating',
+          'title',
+          'text',
+          'verified',
+          'hasPhoto',
+          'status',
+          'helpful',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'productId',
+          'productTitle',
+          'userId',
+          'userEmail',
+          'userName',
+          'avatar',
+          'rating',
+          'title',
+          'text',
+          'verified',
+          'hasPhoto',
+          'status',
+          'helpful',
+          'createdAt',
+          'updatedAt'
+        ]);
       allow update: if isAdmin()
         || (
           signedIn()
@@ -137,6 +242,18 @@ service cloud.firestore {
           && resource.data.status == 'rejected'
           && request.resource.data.userId == request.auth.uid
           && request.resource.data.status == 'pending'
+          && request.resource.data.productId == resource.data.productId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.helpful == resource.data.helpful
+          && request.resource.data.verified == false
+          && request.resource.data.hasPhoto == resource.data.hasPhoto
+          && validReviewContent()
+          && !('approvedAt' in request.resource.data)
+          && !('approvedBy' in request.resource.data)
+          && !('rejectedAt' in request.resource.data)
+          && !('rejectedBy' in request.resource.data)
+          && !('rejectionNote' in request.resource.data)
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly([
               'productTitle',
@@ -144,13 +261,11 @@ service cloud.firestore {
               'userName',
               'avatar',
               'rating',
+              'verified',
               'title',
               'text',
-              'verified',
-              'hasPhoto',
               'status',
               'updatedAt',
-              'helpful',
               'approvedAt',
               'approvedBy',
               'rejectedAt',
@@ -161,17 +276,70 @@ service cloud.firestore {
         )
         || (
           signedIn()
+          && resource.data.status == 'approved'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['helpful'])
           && resource.data.helpful is int
           && request.resource.data.helpful == resource.data.helpful + 1
+          && !exists(
+            /databases/$(database)/documents/productReviews/$(reviewId)/helpfulVotes/$(request.auth.uid)
+          )
+          && existsAfter(
+            /databases/$(database)/documents/productReviews/$(reviewId)/helpfulVotes/$(request.auth.uid)
+          )
+          && getAfter(
+            /databases/$(database)/documents/productReviews/$(reviewId)/helpfulVotes/$(request.auth.uid)
+          ).data.userId == request.auth.uid
+          && getAfter(
+            /databases/$(database)/documents/productReviews/$(reviewId)/helpfulVotes/$(request.auth.uid)
+          ).data.createdAt == request.time
         );
       allow delete: if false;
+
+      match /helpfulVotes/{userId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+        allow create: if request.resource.data.keys().hasAll(['userId', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['userId', 'createdAt'])
+          && request.resource.data.userId == userId
+          && request.resource.data.createdAt == request.time
+          && validHelpfulVote(reviewId, userId);
+        allow update, delete: if false;
+      }
     }
 
     match /consultationRequests/{requestId} {
       allow create: if request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() > 0
+        && request.resource.data.phone.size() <= 40
         && request.resource.data.email is string
-        && request.resource.data.goals is string;
+        && request.resource.data.email.size() > 0
+        && request.resource.data.email.size() <= 320
+        && request.resource.data.goals is string
+        && request.resource.data.goals.size() > 0
+        && request.resource.data.goals.size() <= 2000
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.source == 'consultation-page'
+        && request.resource.data.keys().hasAll([
+          'name',
+          'phone',
+          'email',
+          'goals',
+          'status',
+          'createdAt',
+          'source'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name',
+          'phone',
+          'email',
+          'goals',
+          'status',
+          'createdAt',
+          'source'
+        ]);
       allow read, update: if isAdmin();
       allow delete: if false;
     }

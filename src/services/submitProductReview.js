@@ -1,13 +1,9 @@
 import {
-  collection,
   deleteField,
   doc,
   getDoc,
-  getDocs,
-  query,
   serverTimestamp,
   setDoc,
-  where,
 } from 'firebase/firestore'
 import { db, isFirebaseConfigured } from '../firebase/config'
 import {
@@ -15,26 +11,6 @@ import {
   defaultReviewAvatar,
   reviewDocId,
 } from '../utils/productReviewUtils'
-
-async function userHasPurchasedProduct(userId, productId) {
-  if (!db || !userId || !productId) return false
-  try {
-    const snap = await getDocs(query(collection(db, 'orders'), where('userId', '==', userId)))
-    for (const orderDoc of snap.docs) {
-      const items = orderDoc.data().items || []
-      if (
-        items.some(
-          (item) => String(item.productId || item.id) === String(productId),
-        )
-      ) {
-        return true
-      }
-    }
-  } catch (err) {
-    console.warn('[reviews] verified purchase check failed', err)
-  }
-  return false
-}
 
 /**
  * Submit or resubmit a product review (pending until admin approves).
@@ -90,7 +66,6 @@ export async function submitProductReview({
     user.email?.split('@')[0] ||
     'Customer'
 
-  const verified = await userHasPurchasedProduct(user.uid, productId)
   const isResubmit = existing.exists() && existing.data()?.status === REVIEW_STATUSES.REJECTED
 
   const payload = {
@@ -103,7 +78,7 @@ export async function submitProductReview({
     rating: stars,
     title: trimmedTitle,
     text: trimmedText,
-    verified,
+    verified: false,
     hasPhoto: false,
     status: REVIEW_STATUSES.PENDING,
     updatedAt: serverTimestamp(),

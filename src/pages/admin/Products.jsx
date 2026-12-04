@@ -8,9 +8,13 @@ import {
   Search,
   Trash2,
 } from 'lucide-react'
-import { collection, deleteDoc, doc, onSnapshot, updateDoc } from 'firebase/firestore'
+import { collection, onSnapshot } from 'firebase/firestore'
 import DataTable from '../../components/admin/DataTable'
 import { db } from '../../firebase/config'
+import {
+  deleteProductWithProjection,
+  updateProductWithProjection,
+} from '../../services/productProjectionWrites'
 import { productDisplayImage } from '../../utils/productDisplayImage'
 
 const PAGE_SIZE = 10
@@ -242,7 +246,10 @@ const Products = () => {
     if (!db) return
     const next = nextActive ? 'active' : 'draft'
     try {
-      await updateDoc(doc(db, 'products', product.id), { status: next, updatedAt: Date.now() })
+      await updateProductWithProjection(product.id, {
+        status: next,
+        updatedAt: Date.now(),
+      })
     } catch (e) {
       console.error(e)
     }
@@ -251,7 +258,10 @@ const Products = () => {
   const removeFromBestSellers = async (product) => {
     if (!db) return
     try {
-      await updateDoc(doc(db, 'products', product.id), { isBestSeller: false, updatedAt: Date.now() })
+      await updateProductWithProjection(product.id, {
+        isBestSeller: false,
+        updatedAt: Date.now(),
+      })
     } catch (e) {
       console.error(e)
     }
@@ -261,7 +271,7 @@ const Products = () => {
     if (!db || !ids.length) return
     setDeleteLoading(true)
     try {
-      await Promise.all(ids.map((id) => deleteDoc(doc(db, 'products', id))))
+      await Promise.all(ids.map(deleteProductWithProjection))
     } catch (e) {
       console.error(e)
     } finally {

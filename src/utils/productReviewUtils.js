@@ -23,7 +23,7 @@ export function normalizeFirestoreReview(docSnap) {
     rating: Number(data.rating) || 5,
     title: data.title || '',
     text: data.text || '',
-    verified: Boolean(data.verified),
+    verified: false,
     helpful: Number(data.helpful) || 0,
     hasPhoto: Boolean(data.hasPhoto),
     status: data.status,
@@ -71,8 +71,4 @@ export function sortReviews(list, sortKey) {
     return copy.sort((a, b) => b.rating - a.rating || (b.helpful || 0) - (a.helpful || 0))
   }
   return copy.sort((a, b) => (b.helpful || 0) - (a.helpful || 0) || b.rating - a.rating)
-}
-
-export function helpfulStorageKey(reviewId) {
-  return `mv_review_helpful_${reviewId}`
 }

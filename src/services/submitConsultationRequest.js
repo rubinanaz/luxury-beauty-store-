@@ -13,6 +13,19 @@ export async function submitConsultationRequest({ name, phone, email, goals }) {
     goals: goals.trim(),
   }
 
+  if (!trimmed.name || trimmed.name.length > 200) {
+    throw new Error('Please enter a name of 1 to 200 characters.')
+  }
+  if (!trimmed.phone || trimmed.phone.length > 40) {
+    throw new Error('Please enter a phone number of 1 to 40 characters.')
+  }
+  if (!trimmed.email || trimmed.email.length > 320) {
+    throw new Error('Please enter an email address of 1 to 320 characters.')
+  }
+  if (!trimmed.goals || trimmed.goals.length > 2000) {
+    throw new Error('Please describe your goals in 1 to 2000 characters.')
+  }
+
   if (!db || !isFirebaseConfigured) {
     throw new Error('Online booking is temporarily unavailable. Please call or email us.')
   }

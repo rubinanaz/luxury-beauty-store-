@@ -276,11 +276,6 @@ const Reviews = () => {
                 <td className="px-5 py-4 text-sm">
                   <p className="font-medium text-[#2B0504]">{row.userName}</p>
                   <p className="text-xs text-[#999]">{row.userEmail}</p>
-                  {row.verified ? (
-                    <span className="mt-1 inline-block rounded-full bg-[#f0ebe3] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#775b38]">
-                      Verified purchase
-                    </span>
-                  ) : null}
                 </td>
                 <td className="px-5 py-4">
                   <span className="inline-flex items-center gap-1 text-sm font-medium text-[#2B0504]">

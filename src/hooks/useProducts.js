@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { collection, onSnapshot } from 'firebase/firestore'
+import { collection, onSnapshot, query, where } from 'firebase/firestore'
 import { db, isFirebaseConfigured } from '../firebase/config'
 import { mergeStoreCatalog } from '../utils/mergeStoreCatalog'
-import { isStorefrontProduct, normalizeStoreProduct } from '../utils/normalizeStoreProduct'
+import { normalizeStoreProduct } from '../utils/normalizeStoreProduct'
 
 const useProducts = () => {
   const [products, setProducts] = useState([])
@@ -16,7 +16,7 @@ const useProducts = () => {
     }
 
     return onSnapshot(
-      collection(db, 'products'),
+      query(collection(db, 'publicProducts'), where('status', '==', 'active')),
       (snap) => {
         const fromDb = snap.docs.map((docSnap) =>
           normalizeStoreProduct(docSnap.id, docSnap.data()),

@@ -8,10 +8,10 @@ import {
   getDoc,
   onSnapshot,
   serverTimestamp,
-  setDoc,
 } from 'firebase/firestore'
 import ImageUpload from '../../components/admin/ImageUpload'
 import { auth, db, storage } from '../../firebase/config'
+import { saveProductWithProjection } from '../../services/productProjectionWrites'
 import { profilePhotoErrorMessage, saveAdminProfilePhoto } from '../../utils/saveAdminProfilePhoto'
 import { isImageFile } from '../../utils/isImageFile'
 
@@ -331,14 +331,7 @@ const AddEditProduct = () => {
       const ref = doc(db, 'products', productId)
       const exists = (await getDoc(ref)).exists()
       const payload = buildPayload(statusOverride)
-      await setDoc(
-        ref,
-        {
-          ...payload,
-          ...(exists ? {} : { createdAt: serverTimestamp() }),
-        },
-        { merge: true },
-      )
+      await saveProductWithProjection(productId, payload, !exists)
       setToast({ type: 'success', message: 'Product published successfully!' })
       navigate('/admin/products')
     } catch (e) {
@@ -369,13 +362,10 @@ const AddEditProduct = () => {
     try {
       const ref = doc(db, 'products', productId)
       const exists = (await getDoc(ref)).exists()
-      await setDoc(
-        ref,
-        {
-          ...buildPayload('draft'),
-          ...(exists ? {} : { createdAt: serverTimestamp() }),
-        },
-        { merge: true },
+      await saveProductWithProjection(
+        productId,
+        buildPayload('draft'),
+        !exists,
       )
       setToast({ type: 'success', message: 'Draft saved.' })
       navigate('/admin/products')
