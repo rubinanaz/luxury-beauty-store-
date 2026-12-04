@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "luxury-beauty-1b105"
+  },
+  "targets": {
+    "luxury-beauty-1b105": {
+      "hosting": {
+        "rubinaluxurybeauty": [
+          "rubinaluxurybeauty"
+        ]
+      }
+    }
+  }
+}

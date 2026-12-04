@@ -1,0 +1,48 @@
+{
+  "name": "luxury-beauty",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 3000",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 3000",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "start": "node dist/server/node-build.js",
+    "lhci": "lhci autorun",
+    "seed:firestore": "node scripts/seed-firestore.mjs",
+    "seed:firestore:reset": "node scripts/seed-firestore.mjs --reset",
+    "admin:set-claim": "node scripts/set-mv-admin-claim.mjs",
+    "sync:uploads-manifest": "node scripts/sync-uploads-manifest.mjs"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "firebase": "^12.13.0",
+    "framer-motion": "^12.38.0",
+    "lucide-react": "^1.14.0",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "react-icons": "^5.6.0",
+    "react-router-dom": "^7.15.0",
+    "recharts": "^3.8.1",
+    "zustand": "^5.0.13"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.2.4",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "dotenv": "^17.4.2",
+    "eslint": "^10.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "firebase-admin": "^13.9.0",
+    "globals": "^17.5.0",
+    "tailwindcss": "^4.2.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.0.10"
+  }
+}
