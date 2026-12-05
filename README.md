@@ -1,16 +1,94 @@
-# React + Vite
+# Luxury Beauty Store – React & Firebase E-commerce
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A premium beauty and skincare e-commerce store with a full shopping experience, customer accounts and an admin dashboard. Built with **React 19**, **Firebase** and **Tailwind CSS**.
 
-Currently, two official plugins are available:
+🔗 **Live Demo:** [rubinaluxurybeauty.web.app](https://rubinaluxurybeauty.web.app)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### For customers
+- 🛍️ Product catalog with categories, sale prices and best sellers
+- 🔍 Detailed product pages with ratings and verified reviews
+- 🛒 Cart, wishlist and checkout flow
+- 👤 Account sign up, login and order history
+- 🔁 Return and refund requests
+- 💬 Beauty consultation booking and contact form
+- 📝 Blog, FAQ and legal pages
 
-## Expanding the ESLint configuration
+### For admins
+- 📦 Product, category and blog management
+- 📋 Order status updates with customer notifications
+- ✅ Review moderation (approve or reject)
+- 📨 Manage consultations, inquiries and return requests
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Security
+- 🔐 Role-based access using Firebase custom claims for admins
+- 🛡️ Strict Firestore and Storage rules with field-level validation
+- 🔑 All secrets kept in `.env`, never committed
+
+## 🛠️ Tech Stack
+
+| Category  | Technology                                 |
+|-----------|--------------------------------------------|
+| Frontend  | React 19, React Router 7, JavaScript       |
+| Styling   | Tailwind CSS 4                             |
+| Build     | Vite                                       |
+| Backend   | Firebase Authentication, Firestore, Storage |
+| Hosting   | Firebase Hosting                           |
+
+## 🚀 Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/rubinanaz/luxury-beauty-store.git
+cd luxury-beauty-store
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Add environment variables
+
+Copy `.env.example` to `.env` and fill in your Firebase project config.
+
+### 4. Run locally
+
+```bash
+npm run dev
+```
+
+### 5. Set up an admin account
+
+After deploying the Firestore and Storage rules, give your account admin access:
+
+```bash
+npm run admin:set-claim -- your@email.com
+```
+
+### 6. Build and deploy
+
+```bash
+npm run build
+firebase deploy
+```
+
+## 📁 Project Structure
+
+```
+src/
+├── components/   # Shop, product, blog, admin and shared UI
+├── pages/        # Store, account, checkout and admin pages
+├── services/     # Firestore read/write helpers
+└── assets/       # Images and icons
+scripts/          # Firestore seeding and admin setup scripts
+```
+
+## 📄 License
+
+This project is available for portfolio and learning purposes.
